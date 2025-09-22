@@ -24,7 +24,7 @@ class AuthorServiceImplTest {
 
 
     @Test
-    @DisplayName("create should return created AuthorDto")
+    @DisplayName("Si ya existe el author creado, debe devlr el return created AuthorDto")
     void create_ShouldReturnCreatedAuthorDto() {
         // Arrange
         AuthorDto authorDto = new AuthorDto(
@@ -52,7 +52,25 @@ class AuthorServiceImplTest {
 
     // Test create Author with null AuthorDto
 
+    @Test
+    @DisplayName("Si le pasamos un AuthorDto Nulo debe devolvernos la excepcion personalizada  Aut devolvernos nulo") // Crear una excepcion aposta para este caso
+    void nullAuthorDto_ShouldReturnNullAuthor() {
+        // Arrange
+        AuthorDto authorDto = null;
+
+        // Mock repository behavior
+
+        // Act
+        AuthorDto createdAuthorDto = authorServiceImpl.create(authorDto);
+
+        // Assert
+        assertNull(createdAuthorDto, "Created AuthorDto should be null");
+    }
+
     // Test create Author with existing slug
+
+    @Test
+    @DisplayName("Si le pasamos un AuthorDto con slug existente")
 
     // ....
 
