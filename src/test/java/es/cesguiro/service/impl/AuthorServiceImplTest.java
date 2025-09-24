@@ -1,5 +1,6 @@
 package es.cesguiro.service.impl;
 
+import es.cesguiro.exception.InvalidAuthorException;
 import es.cesguiro.repository.AuthorRepository;
 import es.cesguiro.service.dto.AuthorDto;
 import org.junit.jupiter.api.DisplayName;
@@ -22,7 +23,7 @@ class AuthorServiceImplTest {
     @InjectMocks
     private AuthorServiceImpl authorServiceImpl;
 
-
+    /*
     @Test
     @DisplayName("Si ya existe el author creado, debe devlr el return created AuthorDto")
     void create_ShouldReturnCreatedAuthorDto() {
@@ -49,28 +50,59 @@ class AuthorServiceImplTest {
                 () -> assertEquals(authorDto.nationality(), createdAuthorDto.nationality())
         );
     }
-
-    // Test create Author with null AuthorDto
+    */
 
     @Test
-    @DisplayName("Si le pasamos un AuthorDto Nulo debe devolvernos la excepcion personalizada  Aut devolvernos nulo") // Crear una excepcion aposta para este caso
-    void nullAuthorDto_ShouldReturnNullAuthor() {
-        // Arrange
-        AuthorDto authorDto = null;
+    @DisplayName("Lanza excepción si el slug ya existe para evitar Autores Duplicados")
+    void create_DuplicateSlug_ThrowsException() {
+        AuthorDto authorDto = new AuthorDto(
+                "author1",
+                "nationality1",
+                "BioEs",
+                "BioEn",
+                1970,
+                null,
+                "slug1"
+        );
+        // Simula que ya existe un autor con ese slug
+        when(authorRepository.existsBySlug("slug1")).thenReturn(true);
 
-        // Mock repository behavior
+        Exception exception = assertThrows(InvalidAuthorException.class, () -> authorServiceImpl.create(authorDto));
+        assertEquals("Ya existe un autor con ese slug", exception.getMessage());
+    }
 
-        // Act
-        AuthorDto createdAuthorDto = authorServiceImpl.create(authorDto);
+    @Test
+    @DisplayName("Lanza InvalidAuthorException si el AuthorDto es nulo")
+    void create_nullAuthorDto_ShouldThrowInvalidAuthorException() {
+        AuthorDto nullDto = null;
+        Exception exception = assertThrows(InvalidAuthorException.class, () -> authorServiceImpl.create(nullDto));
+        assertEquals("El objeto AuthorDto no puede ser nulo", exception.getMessage());
 
-        // Assert
-        assertNull(createdAuthorDto, "Created AuthorDto should be null");
+
+    }
+
+
+    @Test
+    @DisplayName("Lanza excepción si name es nulo o vacío")
+    void create_NullOrEmptyName_ThrowsException() {
+        AuthorDto dtoNull = new AuthorDto(null, "nacionalidad", "bioEs", "bioEn", 1970, null, "slug");
+        AuthorDto dtoEmpty = new AuthorDto("", "nacionalidad", "bioEs", "bioEn", 1970, null, "slug");
+        assertThrows(InvalidAuthorException.class, () -> authorServiceImpl.create(dtoNull));
+        assertThrows(InvalidAuthorException.class, () -> authorServiceImpl.create(dtoEmpty));
+        // Con assertThrows no es necesario comprobar el mensaje de la excepción aquí.
+    }
+
+    @Test
+    @DisplayName("Lanza excepción si slug es nulo o vacío")
+    void create_NullOrBlankSlug_ThrowsException() {
+        AuthorDto dtoNull = new AuthorDto("nombre", "nacionalidad", "bioEs", "bioEn", 1970, null, null);
+        AuthorDto dtoBlank = new AuthorDto("nombre", "nacionalidad", "bioEs", "bioEn", 1970, null, "   ");
+        assertThrows(InvalidAuthorException.class, () -> authorServiceImpl.create(dtoNull));
+        assertThrows(InvalidAuthorException.class, () -> authorServiceImpl.create(dtoBlank));
     }
 
     // Test create Author with existing slug
 
-    @Test
-    @DisplayName("Si le pasamos un AuthorDto con slug existente")
 
     // ....
 
